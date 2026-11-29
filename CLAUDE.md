@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+## Project
+
+A landscaping business app: clients, job schedule, invoices, expenses, and later an AI helper. **[SPEC.md](SPEC.md) is the source of truth.** Read it before any work. Build **one phase at a time** (see SPEC §8) and only the phase the user asks for. Phase 1 (setup + login) is done.
+
+The user is a CS student who knows Java and is learning TypeScript and web development. After each step:
+- briefly explain new concepts in simple terms
+- say how to test it
+- say what to commit
+
+Don't change unrelated files or rewrite working code without asking.
+
+## Commands
+
+- `npm run dev`: dev server at http://localhost:3000 (needs `.env.local`, copied from `.env.example`)
+- `npm run build`: production build (also type-checks)
+- `npm run lint`: ESLint
+- `npx tsc --noEmit`: type-check only. Route types like `LayoutProps` are generated into `.next/` by `next dev`/`next build`, so run one of those first on a fresh clone.
+
+There is no test framework yet. To build without real Supabase credentials, pass placeholder env vars: `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=dummy npm run build`
+
+## Architecture
+
+**Stack:**
+- Next.js 16 App Router
+- React 19
+- Tailwind CSS 4: configured in CSS via `@theme` in `app/globals.css`; there is no `tailwind.config`
+- Supabase: Postgres + auth via `@supabase/ssr` cookies
+- Vercel hosting
+
+**Next.js 16 differences that matter here:**
+- Middleware is called **`proxy.ts`**, with an exported `proxy` function.
+- `cacheComponents` is **deliberately disabled** in `next.config.ts`. Every screen is private and per-user, so pages use plain dynamic rendering (reading `cookies()` makes a route dynamic). Don't add `"use cache"` or Suspense-for-auth patterns unless asked.
+
+**Auth runs in two layers:**
+1. `proxy.ts` → `lib/supabase/proxy.ts` (`updateSession`) runs on every request:
+   - calls `supabase.auth.getClaims()`, which refreshes the session cookie
+   - redirects logged-out users to `/login`, and logged-in users away from `/login`
+   - public paths are listed in `PUBLIC_PATHS`
+2. `app/(tabs)/layout.tsx` re-checks `getClaims()` server-side. Server actions that touch data must also verify auth themselves.
+
+**Supabase clients:**
+- Server code (Server Components and actions) uses `createClient()` from `lib/supabase/server.ts`, marked `server-only`. Create it per request.
+- There is no browser client yet.
+- Session cookies last 400 days by default, which covers the spec's "stay logged in".
+- There is no public sign-up: accounts are created in the Supabase dashboard.
+
+**Routing:**
+- `app/(tabs)/` is a route group holding the 4 bottom-nav tabs: `/` (Today), `/clients`, `/money`, `/add`.
+- `(tabs)/layout.tsx` renders `components/BottomNav.tsx` and adds bottom padding so the nav never covers content.
+- Leo's admin pages will go under `/admin` (SPEC §5).
+
+**Conventions from the spec:**
+- **All user-facing strings go in `lib/text.ts`**, for later translation. Don't hardcode UI text in components.
+- Money and dates are formatted with `lib/format.ts` (`$1,234.00`, `Tue, Mar 4`). Dates use `BUSINESS_TIME_ZONE` because the server runs in UTC.
+- Supabase SQL (tables, RLS policies) goes in `supabase/migrations/`, with RLS on every table so only logged-in users have access.
+- Shared data types go in `types/`. Neither folder exists yet; create them in Phase 2.
+- UI rules (SPEC §3):
+  - mobile first, light high-contrast theme
+  - buttons ≥56px tall, text ≥18px (the base font is 18px via `html { font-size: 112.5% }`)
+  - one main action per screen
+  - Undo toasts instead of confirmation pop-ups
+  - deleting only on admin pages
+- Secrets live in `.env.local`, which is git-ignored via `.env*`; `.env.example` is excluded from that ignore so it gets committed. Claude/Resend API keys must stay server-side.
