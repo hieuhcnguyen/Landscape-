@@ -30,7 +30,12 @@ export const text = {
   },
   clients: {
     title: "Clients",
-    empty: "Clients will show here soon.",
+    searchLabel: "Search clients",
+    searchPlaceholder: "Name, phone, or address",
+    clearSearch: "Clear search",
+    noClients: "No clients yet. Add one from the ➕ Add tab.",
+    noMatch: "No client matches that.",
+    loadError: "Couldn't load clients. Check your internet and try again.",
   },
   money: {
     title: "Money",
