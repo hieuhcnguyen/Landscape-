@@ -59,7 +59,7 @@ There is no test framework yet. To build without real Supabase credentials, pass
 - **All user-facing strings go in `lib/text.ts`**, for later translation. Don't hardcode UI text in components.
 - Money and dates are formatted with `lib/format.ts` (`$1,234.00`, `Tue, Mar 4`). Dates use `BUSINESS_TIME_ZONE` because the server runs in UTC.
 - Supabase SQL (tables, RLS policies) goes in `supabase/migrations/`, with RLS on every table so only logged-in users have access.
-- Shared data types go in `types/`. Neither folder exists yet; create them in Phase 2.
+- Shared data types go in `types/` and are hand-written to match the migrations (e.g. `types/client.ts` has `Client`, `Property`, and `NewClient`/`NewProperty` insert shapes). When a migration changes a table, update its type too.
 - UI rules (SPEC §3):
   - mobile first, light high-contrast theme
   - buttons ≥56px tall, text ≥18px (the base font is 18px via `html { font-size: 112.5% }`)
