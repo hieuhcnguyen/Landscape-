@@ -32,6 +32,11 @@ export type ClientWithProperties = Client & {
   properties: Property[];
 };
 
+/** Just what the Clients list needs: name, phone, and addresses. */
+export type ClientListItem = Pick<Client, "id" | "name" | "phone"> & {
+  properties: Pick<Property, "address">[];
+};
+
 // The database fills in id and created_at itself, so leave them out when
 // creating a row. Fields with "?" are optional (`active` defaults to true).
 
