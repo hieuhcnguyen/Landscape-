@@ -10,9 +10,11 @@ import BackLink from "@/components/BackLink";
 // Next.js passes that <anything> to us as params.id.
 export default async function ClientDetailPage({
   params,
+  searchParams,
 }: PageProps<"/clients/[id]">) {
   const text = await getText();
   const { id } = await params;
+  const justAdded = (await searchParams).added === "1"; // set by the Add Client form
   const supabase = await createClient();
 
   // One client, plus all their properties (oldest first).
@@ -43,6 +45,11 @@ export default async function ClientDetailPage({
 
   return (
     <>
+      {justAdded && (
+        <p role="status" className="mb-4 rounded-xl bg-green-100 p-4 text-2xl font-bold text-green-900">
+          {text.client.added}
+        </p>
+      )}
       <BackLink href="/clients" label={text.client.back} />
       <h1 className="mt-2 text-4xl font-bold break-words">{client.name}</h1>
 

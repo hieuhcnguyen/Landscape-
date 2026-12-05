@@ -50,6 +50,7 @@ const en = {
     clearSearch: "Clear search",
     noClients: "No clients yet. Add one from the ➕ Add tab.",
     noMatch: "No client matches that.",
+    newClient: "New client",
     loadError: "Couldn't load clients. Check your internet and try again.",
   },
   client: {
@@ -64,8 +65,28 @@ const en = {
     upcomingJobsSoon: "Jobs will show here soon.",
     moneyOwed: "Money owed",
     moneyOwedSoon: "Money owed will show here soon.",
+    added: "Client added ✓",
     notFound: "We couldn't find that client.",
     loadError: "Couldn't load this client. Check your internet and try again.",
+  },
+  addClient: {
+    title: "New client",
+    back: "Back",
+    name: "Name",
+    phone: "Phone",
+    address: "Address",
+    moreDetails: "More details",
+    email: "Email",
+    notes: "Notes about the client",
+    addressNotes: "Notes about this address (gate code, dog…)",
+    save: "Save client",
+    saving: "Saving…",
+    // Errors (keys must match AddClientError in app/(tabs)/clients/new/actions.ts)
+    nameRequired: "Please type a name.",
+    addressRequired: "Please type an address.",
+    emailInvalid: "This email doesn't look right.",
+    saveFailed: "Couldn't save. Check your internet and try again.",
+    notLoggedIn: "Please log in again.",
   },
   money: {
     title: "Money",
@@ -73,7 +94,8 @@ const en = {
   },
   add: {
     title: "Add",
-    empty: "Buttons to add clients, jobs, and expenses will show here soon.",
+    newClient: "New Client",
+    comingSoon: "New Job and New Expense will show here soon.",
   },
 };
 
@@ -118,6 +140,7 @@ const vi: Text = {
     clearSearch: "Xóa tìm kiếm",
     noClients: "Chưa có khách hàng. Thêm ở mục ➕ Thêm.",
     noMatch: "Không tìm thấy khách nào.",
+    newClient: "Thêm khách",
     loadError: "Không tải được danh sách khách. Kiểm tra mạng rồi thử lại.",
   },
   client: {
@@ -132,8 +155,27 @@ const vi: Text = {
     upcomingJobsSoon: "Việc làm sẽ hiện ở đây.",
     moneyOwed: "Tiền còn nợ",
     moneyOwedSoon: "Tiền còn nợ sẽ hiện ở đây.",
+    added: "Đã thêm khách ✓",
     notFound: "Không tìm thấy khách này.",
     loadError: "Không tải được thông tin khách. Kiểm tra mạng rồi thử lại.",
+  },
+  addClient: {
+    title: "Khách mới",
+    back: "Quay lại",
+    name: "Tên",
+    phone: "Số điện thoại",
+    address: "Địa chỉ",
+    moreDetails: "Thêm chi tiết",
+    email: "Email",
+    notes: "Ghi chú về khách",
+    addressNotes: "Ghi chú về địa chỉ (mã cổng, có chó…)",
+    save: "Lưu khách",
+    saving: "Đang lưu…",
+    nameRequired: "Vui lòng nhập tên.",
+    addressRequired: "Vui lòng nhập địa chỉ.",
+    emailInvalid: "Email này có vẻ không đúng.",
+    saveFailed: "Không lưu được. Kiểm tra mạng rồi thử lại.",
+    notLoggedIn: "Vui lòng đăng nhập lại.",
   },
   money: {
     title: "Tiền",
@@ -141,7 +183,8 @@ const vi: Text = {
   },
   add: {
     title: "Thêm",
-    empty: "Nút thêm khách, việc làm, và chi phí sẽ hiện ở đây.",
+    newClient: "Khách mới",
+    comingSoon: "Nút Việc mới và Chi phí mới sẽ hiện ở đây.",
   },
 };
 
