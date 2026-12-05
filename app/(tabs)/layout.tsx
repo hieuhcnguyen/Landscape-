@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BottomNav from "@/components/BottomNav";
+import LanguageSwitch from "@/components/LanguageSwitch";
 
 // Wraps the 4 tab pages. The "(tabs)" folder name has parentheses, which means
 // it groups pages without adding "/tabs" to the URL.
@@ -16,7 +17,10 @@ export default async function TabsLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       {/* pb-28 leaves room so the bottom nav never covers content */}
-      <main className="flex-1 px-4 pt-6 pb-28 max-w-2xl w-full mx-auto">
+      <main className="flex-1 px-4 pt-3 pb-28 max-w-2xl w-full mx-auto">
+        <div className="flex justify-end">
+          <LanguageSwitch />
+        </div>
         {children}
       </main>
       <BottomNav />

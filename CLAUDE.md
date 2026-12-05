@@ -12,6 +12,7 @@ The user is a CS student who knows Java and is learning TypeScript and web devel
 - briefly explain new concepts in simple terms
 - say how to test it
 - say what to commit
+- after each prompt if anything change please commit, but only one change per commit.
 
 Don't change unrelated files or rewrite working code without asking.
 
@@ -56,8 +57,13 @@ There is no test framework yet. To build without real Supabase credentials, pass
 - Leo's admin pages will go under `/admin` (SPEC §5).
 
 **Conventions from the spec:**
-- **All user-facing strings go in `lib/text.ts`**, for later translation. Don't hardcode UI text in components.
-- Money and dates are formatted with `lib/format.ts` (`$1,234.00`, `Tue, Mar 4`). Dates use `BUSINESS_TIME_ZONE` because the server runs in UTC.
+- **The app is bilingual: English and Vietnamese.** All user-facing strings go in `lib/text.ts`, in both the `en` and `vi` objects. `vi` is typed as `Text` (the shape of `en`), so a key missing in either one is a type error. Never hardcode UI text in components.
+  - Server Components and Server Actions: `const text = await getText()` (or `getLang()`) from `lib/i18n.ts`.
+  - Client Components: `useText()` / `useLang()` from `components/LanguageProvider.tsx`. The root layout reads the language once and provides it.
+  - The language comes from the `lang` cookie (set by the 🌐 `LanguageSwitch` button via `app/actions/language.ts`). Without the cookie, it falls back to the browser's `Accept-Language` (Vietnamese if it starts with `vi`), else English.
+  - Server Actions should return error *keys*, not translated strings (see `LoginError` in `app/login/actions.ts`), so the client renders them in the current language.
+  - Write Vietnamese in plain, everyday words, like the English.
+- Money and dates are formatted with `lib/format.ts`. Money is always `$1,234.00` (USD) in both languages. `formatDate(date, lang)` gives `Tue, Mar 4` or `Thứ 3, 4 thg 3`. Dates use `BUSINESS_TIME_ZONE` because the server runs in UTC.
 - Supabase SQL (tables, RLS policies) goes in `supabase/migrations/`, with RLS on every table so only logged-in users have access.
 - Shared data types go in `types/` and are hand-written to match the migrations (e.g. `types/client.ts` has `Client`, `Property`, and `NewClient`/`NewProperty` insert shapes). When a migration changes a table, update its type too.
 - UI rules (SPEC §3):

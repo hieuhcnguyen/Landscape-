@@ -5,9 +5,11 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { text } from "@/lib/text";
 
-export type LoginState = { error: string | null };
+// We return WHICH error happened, not the words. The login page turns it into
+// words in the current language, so the 🌐 button also switches the error.
+export type LoginError = "wrongPassword" | "somethingWrong";
+export type LoginState = { error: LoginError | null };
 
 export async function login(
   _prevState: LoginState,
@@ -17,7 +19,7 @@ export async function login(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: text.login.wrongPassword };
+    return { error: "wrongPassword" };
   }
 
   const supabase = await createClient();
@@ -25,10 +27,7 @@ export async function login(
 
   if (error) {
     // 400 = bad email/password. Anything else is likely a network/server issue.
-    const isWrongPassword = error.status === 400;
-    return {
-      error: isWrongPassword ? text.login.wrongPassword : text.login.somethingWrong,
-    };
+    return { error: error.status === 400 ? "wrongPassword" : "somethingWrong" };
   }
 
   // Logged in. The session is saved in a cookie, so go to the home screen.

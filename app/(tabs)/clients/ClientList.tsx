@@ -7,9 +7,10 @@ import { useState } from "react";
 import Link from "next/link";
 import type { ClientListItem } from "@/types/client";
 import { clientMatches, firstLetter } from "@/lib/clientSearch";
-import { text } from "@/lib/text";
+import { useText } from "@/components/LanguageProvider";
 
 export default function ClientList({ clients }: { clients: ClientListItem[] }) {
+  const text = useText();
   const [query, setQuery] = useState("");
 
   // Already sorted A–Z by the page, so filtering keeps the order.

@@ -1,8 +1,10 @@
-import { text } from "@/lib/text";
+import { getText } from "@/lib/i18n";
 import { logout } from "@/app/login/actions";
 
 // The big "New Client / New Job / New Expense" buttons come in Phases 2–5.
-export default function AddPage() {
+export default async function AddPage() {
+  const text = await getText();
+
   return (
     <>
       <h1 className="text-4xl font-bold">{text.add.title}</h1>

@@ -5,17 +5,22 @@
 
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
-import { text } from "@/lib/text";
+import { useText } from "@/components/LanguageProvider";
+import LanguageSwitch from "@/components/LanguageSwitch";
 
 const initialState: LoginState = { error: null };
 
 export default function LoginPage() {
   // useActionState runs the server action `login` when the form is submitted,
   // and gives us its latest result (`state`) and whether it's still running.
+  const text = useText();
   const [state, formAction, pending] = useActionState(login, initialState);
 
   return (
     <main className="flex flex-1 flex-col justify-center px-6 py-10 max-w-md w-full mx-auto">
+      <div className="mb-6 flex justify-end">
+        <LanguageSwitch />
+      </div>
       <h1 className="text-4xl font-bold mb-2">{text.appName}</h1>
       <p className="text-xl text-gray-700 mb-8">{text.login.title}</p>
 
@@ -45,7 +50,7 @@ export default function LoginPage() {
 
         {state.error && (
           <p role="alert" className="rounded-xl bg-red-100 p-4 text-xl text-red-900">
-            {state.error}
+            {text.login[state.error]}
           </p>
         )}
 

@@ -1,7 +1,9 @@
-import { text } from "@/lib/text";
+import { getText } from "@/lib/i18n";
 
 // Money owed and Mark Paid come in Phase 4.
-export default function MoneyPage() {
+export default async function MoneyPage() {
+  const text = await getText();
+
   return (
     <>
       <h1 className="text-4xl font-bold">{text.money.title}</h1>

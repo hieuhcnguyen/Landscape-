@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { text } from "@/lib/text";
+import { useText } from "@/components/LanguageProvider";
+import type { Text } from "@/lib/text";
 
 // The 4 tabs at the bottom of every screen (SPEC rule 4).
-const TABS = [
-  { href: "/", icon: "📅", label: text.nav.today },
-  { href: "/clients", icon: "👤", label: text.nav.clients },
-  { href: "/money", icon: "💵", label: text.nav.money },
-  { href: "/add", icon: "➕", label: text.nav.add },
+const TABS: { href: string; icon: string; label: keyof Text["nav"] }[] = [
+  { href: "/", icon: "📅", label: "today" },
+  { href: "/clients", icon: "👤", label: "clients" },
+  { href: "/money", icon: "💵", label: "money" },
+  { href: "/add", icon: "➕", label: "add" },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const text = useText();
 
   return (
     <nav
@@ -38,7 +40,7 @@ export default function BottomNav() {
                 <span aria-hidden className="text-3xl leading-none">
                   {tab.icon}
                 </span>
-                {tab.label}
+                {text.nav[tab.label]}
               </Link>
             </li>
           );

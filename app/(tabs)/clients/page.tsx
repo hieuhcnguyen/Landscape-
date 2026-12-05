@@ -1,12 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { sortByName } from "@/lib/clientSearch";
 import type { ClientListItem } from "@/types/client";
-import { text } from "@/lib/text";
+import { getText } from "@/lib/i18n";
 import ClientList from "./ClientList";
 
 // Server Component: runs on the server, loads the clients from Supabase,
 // then hands them to <ClientList>, which handles searching in the browser.
 export default async function ClientsPage() {
+  const text = await getText();
   const supabase = await createClient();
 
   // Like SQL: SELECT id, name, phone, (their properties' addresses)

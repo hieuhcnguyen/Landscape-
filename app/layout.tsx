@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
-import { text } from "@/lib/text";
+import { getLang } from "@/lib/i18n";
+import { texts } from "@/lib/text";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
 });
 
 export const metadata: Metadata = {
-  title: text.appName,
+  title: texts.en.appName,
   description: "Jobs, clients, and money for a small landscaping business",
 };
 
@@ -21,10 +23,15 @@ export const viewport: Viewport = {
 };
 
 // The outermost wrapper for every page in the app.
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Read the language once here and share it with all Client Components.
+  const lang = await getLang();
+
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang={lang} className={`${geistSans.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <LanguageProvider lang={lang}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }
