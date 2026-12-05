@@ -2,75 +2,36 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isLoggedIn } from "@/lib/supabase/auth";
+import {
+  checkAddress,
+  checkClientFields,
+  failedState,
+  hasErrors,
+  orNull,
+  readValues,
+} from "@/lib/forms";
 import type { NewClient, NewProperty } from "@/types/client";
+import type { FormState } from "@/types/form";
 
-// Error keys. The form turns them into words (text.addClient.<key>),
-// so errors follow the 🌐 language switch.
-export type AddClientError =
-  | "nameRequired"
-  | "addressRequired"
-  | "emailInvalid"
-  | "saveFailed"
-  | "notLoggedIn";
+const FIELDS = ["name", "phone", "address", "email", "notes", "addressNotes"] as const;
+export type AddClientField = (typeof FIELDS)[number];
 
-export type AddClientValues = {
-  name: string;
-  phone: string;
-  address: string;
-  email: string;
-  notes: string;
-  addressNotes: string;
-};
-
-export type AddClientState = {
-  attempt: number; // goes up on each failed try, so the form redraws with `values`
-  values: AddClientValues; // what was typed, so a mistake doesn't wipe the form
-  fieldErrors: Partial<Record<"name" | "address" | "email", AddClientError>>;
-  formError: AddClientError | null;
-};
-
-/** Read one text field from the form, trimmed. */
-function field(formData: FormData, name: string): string {
-  return String(formData.get(name) ?? "").trim();
-}
-
-/** "" -> null, so empty optional fields are stored as empty (null) in the database. */
-function orNull(value: string): string | null {
-  return value === "" ? null : value;
-}
-
+// Creates a client and their first property together.
 export async function addClient(
-  prev: AddClientState,
+  prev: FormState<AddClientField>,
   formData: FormData,
-): Promise<AddClientState> {
-  const values: AddClientValues = {
-    name: field(formData, "name"),
-    phone: field(formData, "phone"),
-    address: field(formData, "address"),
-    email: field(formData, "email"),
-    notes: field(formData, "notes"),
-    addressNotes: field(formData, "addressNotes"),
-  };
-  const failed = (
-    fieldErrors: AddClientState["fieldErrors"],
-    formError: AddClientError | null = null,
-  ): AddClientState => ({ attempt: prev.attempt + 1, values, fieldErrors, formError });
+): Promise<FormState<AddClientField>> {
+  const values = readValues(formData, FIELDS);
 
   // 1. Check the input. (The browser checks too, but never trust only the browser.)
-  const fieldErrors: AddClientState["fieldErrors"] = {};
-  if (!values.name) fieldErrors.name = "nameRequired";
-  if (!values.address) fieldErrors.address = "addressRequired";
-  if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-    fieldErrors.email = "emailInvalid";
-  }
-  if (Object.keys(fieldErrors).length > 0) return failed(fieldErrors);
+  const fieldErrors = { ...checkClientFields(values), ...checkAddress(values) };
+  if (hasErrors(fieldErrors)) return failedState(prev, values, fieldErrors);
 
-  // 2. Make sure someone is logged in (RLS would block it anyway; this gives a clear message).
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return failed({}, "notLoggedIn");
+  if (!(await isLoggedIn(supabase))) return failedState(prev, values, {}, "notLoggedIn");
 
-  // 3. Save the client, and get back the new id.
+  // 2. Save the client, and get back the new id.
   const newClient: NewClient = {
     name: values.name,
     phone: orNull(values.phone),
@@ -82,9 +43,9 @@ export async function addClient(
     .insert(newClient)
     .select("id")
     .single();
-  if (clientError || !client) return failed({}, "saveFailed");
+  if (clientError || !client) return failedState(prev, values, {}, "saveFailed");
 
-  // 4. Save their first property, linked to the new client.
+  // 3. Save their first property, linked to the new client.
   const newProperty: NewProperty = {
     client_id: client.id,
     address: values.address,
@@ -92,11 +53,11 @@ export async function addClient(
   };
   const { error: propertyError } = await supabase.from("properties").insert(newProperty);
   if (propertyError) {
-    // Undo step 3, so we never leave a client with no address behind.
+    // Undo step 2, so we never leave a client with no address behind.
     await supabase.from("clients").delete().eq("id", client.id);
-    return failed({}, "saveFailed");
+    return failedState(prev, values, {}, "saveFailed");
   }
 
-  // 5. Done: show the new client's page, with an "added ✓" message.
-  redirect(`/clients/${client.id}?added=1`);
+  // 4. Done: show the new client's page, with a green "Client added ✓".
+  redirect(`/clients/${client.id}?done=added`);
 }

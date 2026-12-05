@@ -55,6 +55,18 @@ There is no test framework yet. To build without real Supabase credentials, pass
 - `app/(tabs)/` is a route group holding the 4 bottom-nav tabs: `/` (Today), `/clients`, `/money`, `/add`.
 - `(tabs)/layout.tsx` renders `components/BottomNav.tsx` and adds bottom padding so the nav never covers content.
 - Leo's admin pages will go under `/admin` (SPEC §5).
+- `app/(tabs)/error.tsx` is the friendly error screen for all tabs (uses `retry()`). Pages can `throw` unexpected Supabase errors instead of handling them one by one; use `notFound()` for missing rows (and Postgres code `22P02`, an invalid uuid in the URL).
+
+**Forms** (see `app/(tabs)/clients/new/` as the reference):
+- A Client Component form uses `useActionState` with a Server Action. Both share `FormState<Field>` from `types/form.ts`: `attempt`, `values`, `fieldErrors`, `formError`.
+- Use `readValues`, `failedState`, `orNull` and the `check*` validators from `lib/forms.ts`, and `Field` / `MoreDetails` / `SaveButton` / `inputClass` from `components/Form.tsx`.
+- Inputs use `defaultValue={values.x}` inside `<div key={state.attempt}>`. React 19 resets a form after its action runs, and the key remount refills it with what was typed.
+- The form tag has `noValidate`, so our translated errors show instead of the browser's.
+- Error keys are `FormErrorKey`, with words in `text.form`.
+- Every action that writes must re-check input and call `isLoggedIn()` from `lib/supabase/auth.ts`.
+- Pass ids to actions with `.bind(null, id)`.
+- When updating a child row, also match its parent id (e.g. `.eq("client_id", clientId)`).
+- After a save, `redirect` to the detail page with `?done=<key>`. The page shows `text.client.done[key]` as a green message.
 
 **Conventions from the spec:**
 - **The app is bilingual: English and Vietnamese.** All user-facing strings go in `lib/text.ts`, in both the `en` and `vi` objects. `vi` is typed as `Text` (the shape of `en`), so a key missing in either one is a type error. Never hardcode UI text in components.

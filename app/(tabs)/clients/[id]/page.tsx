@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { telHref, mapsHref } from "@/lib/links";
 import { getText } from "@/lib/i18n";
 import type { ClientWithProperties } from "@/types/client";
+import type { Text } from "@/lib/text";
 import BackLink from "@/components/BackLink";
 
 // The folder name "[id]" means this page handles /clients/<anything>.
@@ -14,7 +16,12 @@ export default async function ClientDetailPage({
 }: PageProps<"/clients/[id]">) {
   const text = await getText();
   const { id } = await params;
-  const justAdded = (await searchParams).added === "1"; // set by the Add Client form
+  // After a form saves, it sends us here with ?done=added (or saved, ...)
+  // so we can show a green "Client added ✓"-style message.
+  const done = (await searchParams).done;
+  const doneMessage = typeof done === "string" && done in text.client.done
+    ? text.client.done[done as keyof Text["client"]["done"]]
+    : null;
   const supabase = await createClient();
 
   // One client, plus all their properties (oldest first).
@@ -45,12 +52,21 @@ export default async function ClientDetailPage({
 
   return (
     <>
-      {justAdded && (
+      {doneMessage && (
         <p role="status" className="mb-4 rounded-xl bg-green-100 p-4 text-2xl font-bold text-green-900">
-          {text.client.added}
+          {doneMessage}
         </p>
       )}
-      <BackLink href="/clients" label={text.client.back} />
+      <div className="flex items-center justify-between gap-3">
+        <BackLink href="/clients" label={text.client.back} />
+        <Link
+          href={`/clients/${client.id}/edit`}
+          className="flex min-h-14 items-center gap-2 rounded-xl border-2 border-gray-400 px-4 text-xl font-semibold active:bg-gray-100"
+        >
+          <span aria-hidden>✏️</span>
+          {text.client.edit}
+        </Link>
+      </div>
       <h1 className="mt-2 text-4xl font-bold break-words">{client.name}</h1>
 
       {/* The one main action on this screen: call the client. */}
@@ -93,10 +109,23 @@ export default async function ClientDetailPage({
                     {property.notes}
                   </p>
                 )}
+                <Link
+                  href={`/clients/${client.id}/properties/${property.id}/edit`}
+                  className="flex min-h-14 items-center gap-2 border-t-2 border-gray-300 px-4 text-lg font-semibold text-gray-700 active:bg-gray-100"
+                >
+                  <span aria-hidden>✏️</span>
+                  {text.client.editAddress}
+                </Link>
               </li>
             ))}
           </ul>
         )}
+        <Link
+          href={`/clients/${client.id}/properties/new`}
+          className="mt-4 flex min-h-14 items-center justify-center rounded-xl border-2 border-green-700 px-4 text-xl font-semibold text-green-800 active:bg-green-50"
+        >
+          + {text.client.addAddress}
+        </Link>
       </Section>
 
       {client.notes && (

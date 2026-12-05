@@ -9,7 +9,7 @@ export default async function NewClientPage() {
 
   return (
     <>
-      <BackLink href="/clients" label={text.addClient.back} />
+      <BackLink href="/clients" label={text.form.back} />
       <h1 className="mt-2 text-4xl font-bold">{text.addClient.title}</h1>
       <AddClientForm />
     </>
